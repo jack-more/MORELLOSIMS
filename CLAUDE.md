@@ -47,6 +47,7 @@ Read this before any ZUMA design, packaging, site or writing work.
 - Never write "it's not X, it's Y".
 - No dosing advice or human-use claims anywhere. Keep "For laboratory research use only. Not for human or veterinary use." on every product surface.
 - No dose on the boxes.
+- Don't lean on lot reports in marketing and ads (6 Dec 2026). They stay on the site as a link, not as the headline.
 - The live site only deploys when a founder says the word "deploy".
 - **Never spend Higgsfield credits without explicit permission from a founder for that specific generation (set 12 Nov 2026).**
 - Keep personal contact details and supplier prices out of the repo.
