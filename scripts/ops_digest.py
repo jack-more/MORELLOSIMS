@@ -140,6 +140,11 @@ def digest(label):
     lines = [f"☀️ {label} · {now.strftime('%a %b %-d, %-I:%M %p ET')}",
              f"Slate: {g['NBA']} NBA games"]
     lines += results_block((now - timedelta(days=1)).strftime("%Y-%m-%d"))
+    try:  # the model's own record, unsent picks included
+        import model_record
+        lines += ["", *model_record.summary_lines(*model_record.build(model_record.load(), today))]
+    except Exception as e:
+        lines.append(f"(model record unavailable: {e})")
     pb = picks_block(today)
     lines += ["", *pb] if pb else ["", "No C8+ picks published yet today."]
     lines.append("")
