@@ -537,6 +537,10 @@ jobs:
 
       - name: Sync NBA picks to contract format (picks/nba.json)
         run: python3 nba_pipeline/scripts/sync_to_picks_json.py
+      # The model's own record: every settled pick, sent to members or not.
+      - name: Model record
+        continue-on-error: true  # never blocks the settlement commit
+        run: python3 scripts/model_record.py --write
 
       # nba_pipeline/index.html only exists in update-lines; refresh the card in place.
       - name: Refresh public NBA dashboard record

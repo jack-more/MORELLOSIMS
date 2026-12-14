@@ -127,6 +127,13 @@ h2{font-size:clamp(34px,4.2vw,54px)}
 .strip b{display:block;font:900 clamp(30px,3vw,42px)/1 var(--font);font-stretch:78%}
 .strip span{display:block;margin-top:8px;font:600 13px var(--font);color:var(--ink-2)}
 .strip em{font-style:normal}
+.selfrec{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 28px}
+.sr-k{font:700 13px var(--font);color:var(--green-deep);margin:0 0 12px}
+.sr-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sr-cells b{display:block;font:900 clamp(22px,2.2vw,30px)/1 var(--font);font-stretch:78%}
+.sr-cells span{display:block;margin-top:6px;font:600 12px var(--font);color:var(--ink-2)}
+.sr-foot{margin:12px 0 0;font:500 12px var(--font);color:var(--ink-2)}
+@media (max-width:720px){.selfrec{padding:16px}.sr-cells{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 section.pad{padding:96px 0}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 40px;flex-wrap:wrap;margin-bottom:32px}
@@ -349,6 +356,19 @@ footer .fine{flex-basis:100%;padding-top:18px;border-top:1px solid rgba(255,255,
     <div><b id="s-roi">+8.2%</b><span>Return on every unit risked</span></div>
     <div><b id="s-units">+29.6u</b><span>Units up, 2025–26</span></div>
     <div><b id="s-rec">122–93–1</b><span><em id="s-picks">216</em> picks graded in public</span></div>
+  </div>
+</div>
+
+<div class="in" id="sim-self" hidden>
+  <div class="selfrec" aria-labelledby="sr-h">
+    <p class="sr-k" id="sr-h">The sim’s own record · every pick it logged since <span id="sr-since">Nov 14</span>, sent to members or not</p>
+    <div class="sr-cells">
+      <div><b id="sr-rec">—</b><span>Record</span></div>
+      <div><b id="sr-units">—</b><span>Units at its own stakes</span></div>
+      <div><b id="sr-c10">—</b><span>Top-grade (C10) picks</span></div>
+      <div><b id="sr-7d">—</b><span>Last 7 days</span></div>
+    </div>
+    <p class="sr-foot">Graded on the final score every night. <span id="sr-season"></span> <span id="sr-last"></span></p>
   </div>
 </div>
 
@@ -583,6 +603,22 @@ fetch("/nbasim/slate.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
       ${state(g)}
     </div>`).join("");
 }).catch(() => { $("t-board").hidden = true; });
+
+// the sim's own record: every pick it logged, sent to members or not (/ledger/nba/model.json)
+fetch("/ledger/nba/model.json", {cache: "no-cache"}).then(r => r.json()).then(m => {
+  const w = m.window, c = m.C10, wk = m["7d"];
+  if (!w || !(w.w + w.l)) return;
+  const u = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "u";
+  const rec = t => t ? `${t.w}–${t.l}${t.p ? "–" + t.p : ""}` : "—";
+  const d = s => new Date(s + "T12:00:00").toLocaleString("en-US", {month: "short", day: "numeric"});
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  set("sr-since", d(m.since)); set("sr-rec", rec(w)); set("sr-units", u(w.units));
+  set("sr-c10", c ? `${rec(c)} · ${u(c.units)}` : "—"); set("sr-7d", wk ? `${rec(wk)} · ${u(wk.units)}` : "—");
+  if (m.season) set("sr-season", `Whole season, every pick: ${rec(m.season)}, ${u(m.season.units)}.`);
+  const last = (m.picks || []).slice(-1)[0];
+  if (last) set("sr-last", `Latest: ${last.pick} (${last.matchup}), ${last.grade === "W" ? "win" : last.grade === "L" ? "loss" : "push"}, ${d(last.date)}.`);
+  document.getElementById("sim-self").hidden = false;
+}).catch(() => {});
 
 // every 2025-26 number comes from the public ledger
 const put = (id, v) => { const e = $(id); if (e) e.textContent = v; };
