@@ -27,6 +27,7 @@ Read this before any ZUMA design, packaging, site or writing work.
   - Artwork source: `zuma-content/brand/approved/plain-box/source/` (`v3/base.py` + `gen.py` for the faces, `v3-pack-src/pack.py` for the factory pack). The factory pack is `zuma-content/packaging/plain-box/v3B-factory/`.
   - Gap: the Blender scene behind these renders (`scene_w6.py`, which `scene_plainB.py` and `scene_site.py` build on) was lost when a session's scratch space was wiped. The finished renders are kept here. Rebuild the scene before making new box renders.
 - **Vacuum bag: style 10.** A full-bleed area Lightbox, the tall ZUMA wordmark up the left side, the crest top right, and Oxblood bars placed by hand that run in from the right edge and stop clear of the type. Set: `zuma-content/packaging/pouch/pouch-style10-set.png`. Supplier pack: `zuma-content/packaging/vacuum-bag/`.
+- **Real product (order #1 arrived, photos 18 Dec 2026): `zuma-content/brand/product-photos/`.** The real caps are NOT all Oxblood: KLOW has a bright red cap with a silver crimp, RT-3 a black cap with a copper crimp, BAC water a royal blue cap with a silver crimp. KLOW powder is lilac-blue. For any generated image follow `product-photos/GENERATION-SPEC.md`; the photos beat the renders.
 - **Vial labels: Rev 4 (no QR code; the ZUMA star on the left panel).** `zuma-content/packaging/print-pack-vial-labels/`.
   - Every product is on the 3 mL vial (Ø 16 mm, 35 mm tall with the cap) with the 13 mm Oxblood flip-off cap, except BAC water (03) and NAD+ (08), which are on the 10 mL vial (Ø 24 mm) with the 65 × 30.2 mm label centred on the wall.
   - Contents: white lyophilized powder, except GHK-Cu (blue powder) and BAC water (clear liquid).
@@ -50,6 +51,7 @@ Read this before any ZUMA design, packaging, site or writing work.
 - Don't lean on lot reports in marketing and ads (6 Dec 2026). They stay on the site as a link, not as the headline.
 - The live site only deploys when a founder says the word "deploy".
 - **Never spend Higgsfield credits without explicit permission from a founder for that specific generation (set 12 Nov 2026).**
+- **Higgsfield unlimited bundle (18 Dec 2026):** images made on the unlimited image bundle in the founders' logged-in browser tab are free and allowed without asking. Never go near anything that spends credits. Every video, and every image that isn't on the unlimited bundle, still needs a founder's permission for that specific generation.
 - Keep personal contact details and supplier prices out of the repo.
 - Commit and push work to the session's branch; scratch space can be wiped.
 
