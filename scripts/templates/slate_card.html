@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The slate card: every pick of the day on one 1080x1350 note, sent with the single-pick
+     notes on Telegram (scripts/render_slate_card.py). Filled from the URL hash (JSON):
+       {"day":"THU · DEC 31","kicker":"Tonight's card","n":5,"units":"6.5U","top":"1 × C10",
+        "picks":[{"tip":"1:00 PM","abbr":"CHA","line":"+9.0","odds":"−110","logo":"...","tc":"#008ca8","tc2":"#1d1060",
+                  "nick":"Hornets","vs":"vs Spurs","venue":"Spectrum Center · Charlotte","art":"/assets/brand/arenas/cha.webp",
+                  "tier":10,"stake":"2U","tag":"SENT"}]}
+     "tag" is the owner's copy only (SENT / HELD / AWAITING); the members' copy leaves it out. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--font:"Archivo",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--ink:#0B0F0D;--ink-2:#4E5752;--ink-3:#88918C;
+  --green:#1FA255;--green-deep:#14743C;--paper:#F4F7F4;--gold:#C9A24A}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.sc{position:relative;width:1080px;height:1350px;border-radius:44px;overflow:hidden;
+  background:linear-gradient(168deg,#163a2a 0%,#1d5a3c 38%,#2a7a4e 70%,#7fbf6a 100%);display:flex;flex-direction:column}
+.sc-lat{position:absolute;inset:0;background:#fff;opacity:.13;-webkit-mask:url(/assets/brand/v2/note-lattice.svg) 0 0/360px 180px repeat;mask:url(/assets/brand/v2/note-lattice.svg) 0 0/360px 180px repeat}
+.sc-ros{position:absolute;right:-260px;top:-300px;width:820px;height:820px;background:#fff;opacity:.16;-webkit-mask:url(/assets/brand/v2/note-rosette.svg) center/100% 100%;mask:url(/assets/brand/v2/note-rosette.svg) center/100% 100%}
+.sc-strip{position:absolute;right:0;top:0;bottom:0;width:22px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 6px,rgba(255,255,255,.15) 6px 12px)}
+.sc-head{position:relative;padding:58px 76px 30px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end}
+.sc-issuer{font:600 22px var(--mono);letter-spacing:.42em;text-transform:uppercase;opacity:.9;display:flex;align-items:center;gap:16px}
+.sc-issuer i{width:34px;height:34px;background:#fff;-webkit-mask:url(/assets/brand/v2/mark-mask.svg) center/contain no-repeat;mask:url(/assets/brand/v2/mark-mask.svg) center/contain no-repeat}
+.sc-k{font:600 21px var(--mono);letter-spacing:.3em;text-transform:uppercase;opacity:.8;margin-top:34px}
+.sc-day{font:900 104px/0.92 var(--font);font-stretch:75%;letter-spacing:-.01em;margin-top:8px}
+.sc-tot{text-align:right}
+.sc-tot b{display:block;font:900 96px/0.9 var(--font);font-stretch:75%}
+.sc-tot span{display:block;font:600 20px var(--mono);letter-spacing:.24em;text-transform:uppercase;opacity:.85;margin-top:10px}
+.sc-rows{position:relative;flex:1;padding:6px 60px 0;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}
+.r{position:relative;height:var(--rh);border-radius:24px;background:var(--paper);overflow:hidden;display:flex;align-items:center;
+  box-shadow:0 1px 0 rgba(0,0,0,.06),0 14px 30px rgba(0,0,0,.18)}
+.r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(180deg,var(--tc),var(--tc2))}
+.r-art{position:absolute;right:-20px;top:-10px;bottom:-10px;width:70%;background:var(--tc);opacity:.5;
+  -webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:center 40%;mask-position:center 40%;
+  -webkit-mask-image:var(--art);mask-image:var(--art)}
+.r-fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--paper) 28%,rgba(244,247,244,.62) 52%,rgba(244,247,244,.12) 100%)}
+.r-tip{position:relative;width:164px;padding-left:38px;font:600 var(--tf)/1 var(--mono);color:var(--ink)}
+.r-tip small{display:block;font:600 14px var(--mono);letter-spacing:.2em;color:var(--ink-3);margin-top:6px}
+.r-logo{position:relative;width:var(--lg);height:var(--lg);border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;
+  box-shadow:0 0 0 4px rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.16)}
+.r-logo img{width:78%;height:78%;object-fit:contain}
+.r-main{position:relative;flex:1;padding-left:28px;min-width:0}
+.r-pick{font:900 var(--pf)/1 var(--font);font-stretch:78%;letter-spacing:-.01em;white-space:nowrap}
+.r-pick em{font-style:normal;font:600 22px var(--mono);color:var(--ink-2);margin-left:12px;letter-spacing:0}
+.r-sub{font:600 21px/1.25 var(--font);color:var(--ink-2);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-sub b{color:var(--ink)}
+.r-right{position:relative;display:flex;align-items:center;gap:14px;margin-right:26px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(255,255,255,.86);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.r-g{width:var(--gs);height:var(--gs);border-radius:50%;display:grid;place-items:center;text-align:center;background:#fff;border:4px solid var(--green-deep);color:var(--green-deep)}
+.r-g b{display:block;font:900 calc(var(--gs) * .42)/0.9 var(--font);font-stretch:75%}
+.r-g small{display:block;font:600 11px var(--mono);letter-spacing:.2em}
+.r[data-tier="10"] .r-g{border-color:var(--gold);background:linear-gradient(145deg,#fff6dc,#e6c977);color:#5a4210}
+.r-s{min-width:110px;text-align:center}
+.r-s b{display:block;font:900 calc(var(--gs) * .54)/0.9 var(--font);font-stretch:75%}
+.r-s small{display:block;font:600 13px var(--mono);letter-spacing:.24em;color:var(--ink-3);margin-top:6px}
+.r-tag{position:absolute;right:16px;top:12px;font:600 13px var(--mono);letter-spacing:.2em;padding:5px 10px;border-radius:99px;background:#e7ece8;color:var(--ink-2)}
+.r-tag.SENT{background:#1FA255;color:#fff}.r-tag.HELD{background:#C4574A;color:#fff}
+.sc-foot{position:relative;padding:26px 76px 44px;color:#fff;display:flex;justify-content:space-between;font:600 18px var(--mono);letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+</style></head><body><div id="c"></div>
+<script>
+const d = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const n = d.picks.length, avail = 1350 - 300 - 100;           // header and footer
+const gap = n > 6 ? 10 : 18, rh = Math.min(220, Math.floor((avail - gap * (n - 1)) / Math.max(n, 1)));
+const pf = rh >= 150 ? 66 : rh >= 110 ? 54 : 42, lg = Math.round(Math.min(rh - 26, 120)), gs = Math.min(100, rh - 12), tf = rh >= 110 ? 30 : 24;
+document.getElementById("c").innerHTML = `
+<div class="sc" style="--rh:${rh}px;--gap:${gap}px;--pf:${pf}px;--lg:${lg}px;--gs:${gs}px;--tf:${tf}px">
+  <div class="sc-lat"></div><div class="sc-ros"></div><div class="sc-strip"></div>
+  <div class="sc-head">
+    <div><div class="sc-issuer"><i></i>Morello Sims</div><div class="sc-k">${d.kicker}</div><div class="sc-day">${d.day}</div></div>
+    <div class="sc-tot"><b>${d.units}</b><span>${d.n} pick${d.n === 1 ? "" : "s"}${d.top ? " · " + d.top : ""}</span></div>
+  </div>
+  <div class="sc-rows">${d.picks.map(p => `
+    <div class="r" data-tier="${p.tier}" style="--tc:${p.tc};--tc2:${p.tc2};${p.art ? `--art:url(${p.art})` : ""}">
+      ${p.art ? '<div class="r-art"></div>' : ""}<div class="r-fade"></div>
+      <div class="r-tip">${p.tip.split(" ")[0]}<small>${(p.tip.split(" ")[1] || "")} ET</small></div>
+      <div class="r-logo"><img src="${p.logo}" alt=""></div>
+      <div class="r-main"><div class="r-pick">${p.abbr} ${p.line}<em>${p.odds}</em></div>
+        <div class="r-sub"><b>${p.nick}</b> ${p.vs} · ${p.venue}</div></div>
+      <div class="r-right"><div class="r-g"><div><b>C${p.tier}</b><small>GRADE</small></div></div>
+        <div class="r-s"><b>${p.stake}</b><small>STAKE</small></div></div>
+      ${p.tag ? `<div class="r-tag ${p.tag}">${p.tag}</div>` : ""}
+    </div>`).join("")}
+  </div>
+  <div class="sc-foot"><span>Logged before tip</span><span>Every pick graded in public</span></div>
+</div>`;
+</script></body></html>

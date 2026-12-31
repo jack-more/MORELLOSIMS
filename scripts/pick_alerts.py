@@ -206,6 +206,47 @@ def decide(ref, send):
     return f"❌ Held: {name} stays off the members page and email, and won't count on the ledger."
 
 
+def _slate_sig(picks, tags=None):
+    return ",".join(sorted(f"{picks_store.state_ref(p['id'])}:{(tags or {}).get(p['id'], '')}" for p in picks))
+
+
+def slate_cards(st, today, dry=False):
+    """The day's slate card (render_slate_card.py) after the single-pick notes, once the day has
+    two or more NBA picks: to Jack with every pick tagged SENT / HELD / AWAITING, and to the
+    premium channel with only the picks he sent. Sent again only when the slate changes."""
+    picks = [p for p in published_today(today) if p.get("sport") == "nba" and not picks_store.is_raw_sealed(p)
+             and (p.get("bet_type") or "spread") == "spread" and not is_live(p)]
+    if len(picks) < 2:
+        return
+    import render_slate_card
+    held = {p["id"] for p in picks
+            if any(picks_store.ref_matches(e.split("|", 1)[0], p["id"]) for e in st.get("held", []))}
+    tags = {p["id"]: "SENT" if released(st, p) and gated(p) else "HELD" if p["id"] in held else "AWAITING"
+            for p in picks}
+    st.setdefault("slate", [])
+    for aud, chosen, t, chat in (("owner", picks, tags, None),
+                                 ("members", [p for p in picks if released(st, p)], None, PREMIUM or None)):
+        if aud == "members" and (not PREMIUM or len(chosen) < 2):
+            continue
+        key = f"{aud}|{today}|{_slate_sig(chosen)}"   # a new pick (or a newly sent one), not a re-tag
+        if key in st["slate"]:
+            continue
+        units = sum(render_pick_note_units(p) for p in chosen if t is None or t[p["id"]] != "HELD")
+        cap = (f"MORELLO SIMS · NBA card · {datetime.strptime(today, '%Y-%m-%d').strftime('%a %b %-d')}\n"
+               f"{len(chosen)} picks · {units:g}u" + (" (held picks not counted)" if t and "HELD" in t.values() else ""))
+        try:
+            path = render_slate_card.render(chosen, today, os.path.join(OUT, f"slate-{aud}-{today}.png"), tags=t)
+            if path and ops_tg.send_photo(path, cap, chat=chat):
+                st["slate"].append(key)
+        except (Exception, SystemExit) as e:
+            print(f"  WARN slate card ({aud}): {type(e).__name__}")
+
+
+def render_pick_note_units(p):
+    import render_pick_note
+    return render_pick_note.stake_units(p)[0]
+
+
 def premium_text(p):
     """Member post. First line carries no side (dry runs print it to public logs)."""
     sim = p.get("sim_projection") or ""
@@ -326,6 +367,7 @@ def run(dry=False):
                     st["x_sealed"].append(ref)
             except Exception as e:
                 print(f"  WARN sealed X post {pid}: {e}")
+    slate_cards(st, today, dry)
     # the owner changed a sent pick's stake before tip (ops/state/restake.json): the members
     # page takes the new stake and every member gets one stake-change email
     restakes = load(RESTAKE, [])
