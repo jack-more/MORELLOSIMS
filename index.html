@@ -127,6 +127,25 @@ h2{font-size:clamp(34px,4.2vw,54px)}
 .strip b{display:block;font:900 clamp(30px,3vw,42px)/1 var(--font);font-stretch:78%}
 .strip span{display:block;margin-top:8px;font:600 13px var(--font);color:var(--ink-2)}
 .strip em{font-style:normal}
+.between{background:linear-gradient(180deg,#fff 0,#eef8ff 100%)}
+.bt-stage{position:relative;margin-top:28px;border-radius:18px;overflow:hidden;aspect-ratio:16/8;min-height:340px;background:linear-gradient(180deg,#1660e0 0%,#3d8ff2 38%,#8fd0ff 64%,#bfe6ff 72%,#bfe6ff 100%);box-shadow:0 1px 0 rgba(0,0,0,.05),0 24px 60px rgba(20,60,120,.22)}
+.bt-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
+.bt-stage.ready canvas{opacity:1}
+.bt-tag{position:absolute;left:0;top:0;padding:6px 12px;border-radius:999px;background:#fff;color:var(--ink);font:800 13px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .4s}
+.bt-stage.ready .bt-tag{opacity:1}
+.bt-tag.back{background:#FFE3DC;color:#8A2E24;font-size:11px;padding:5px 10px;letter-spacing:.04em}
+.bt-tag.sim{background:var(--green);color:#fff}.bt-tag.book{background:#D9443A;color:#fff}
+.bt-cap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:rgba(11,15,13,.82);color:#fff;font:600 15px/1.35 var(--font);text-align:center;backdrop-filter:blur(6px)}
+.bt-steps{list-style:none;counter-reset:bt;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bt-steps li{counter-increment:bt;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .3s,box-shadow .3s,transform .3s}
+.bt-steps li:before{content:counter(bt,decimal-leading-zero);display:block;font:700 12px 'IBM Plex Mono',monospace;color:var(--ink-3);margin-bottom:8px}
+.bt-steps li.on{border-color:var(--green);box-shadow:0 10px 26px rgba(31,162,85,.18);transform:translateY(-2px)}
+.bt-steps li.on:before{color:var(--green-deep)}
+.bt-steps h3{font-size:20px;margin:0 0 6px}.bt-steps p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.bt-note{margin:14px 0 0;font-size:13px;color:var(--ink-3)}
+.bt-stage.no-gl{display:none}
+@media (max-width:900px){.bt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.bt-stage{aspect-ratio:4/5;min-height:0}.bt-cap{font-size:13.5px;bottom:12px}.bt-tag{font-size:11px;padding:5px 9px}.bt-steps{grid-template-columns:1fr}}
 .selfrec{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 28px}
 .sr-k{font:700 13px var(--font);color:var(--green-deep);margin:0 0 12px}
 .sr-cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -371,6 +390,24 @@ footer .fine{flex-basis:100%;padding-top:18px;border-top:1px solid rgba(255,255,
     <p class="sr-foot">Graded on the final score every night. <span id="sr-season"></span> <span id="sr-last"></span></p>
   </div>
 </div>
+
+<section class="pad between" aria-labelledby="bt-h">
+  <div class="in">
+    <div class="sec-head"><div><p class="k" style="color:var(--green-deep);margin-bottom:12px">How it works</p><h2 id="bt-h">Between you and the book.</h2></div><p>Most bettors feed the machine every night. The sim stands in the middle: it prices every game itself and only lets your money through when the book’s number is off by enough to matter.</p></div>
+    <div class="bt-stage" id="bt-stage">
+      <canvas aria-hidden="true"></canvas>
+      <span class="bt-tag you" data-tag="you">You</span><span class="bt-tag sim" data-tag="sim">The sim</span><span class="bt-tag book" data-tag="book">The book</span><span class="bt-tag back" data-tag="back">No edge: back to you</span>
+      <p class="bt-cap" aria-hidden="true">You put money in.</p>
+    </div>
+    <ol class="bt-steps">
+      <li><h3>Reads tonight’s lineups</h3><p>Who’s in, who’s out, and whose minutes go up when a starter sits.</p></li>
+      <li><h3>Rates every five</h3><p>How each lineup has played, its last 10 games and how its players fit together. Rest and travel too.</p></li>
+      <li><h3>Sets its own line</h3><p>Then puts its number next to the book’s.</p></li>
+      <li><h3>Bets only on the gap</h3><p>Three points or less and it passes: your money stays with you. Bigger gaps get bigger stakes, from ¼ unit at 3.5 points to 2 units at 6 or more.</p></li>
+    </ol>
+    <p class="bt-note">The games in the machine are real: picks and passes from Dec 12–13, with the book’s line and the sim’s number as logged before tip.</p>
+  </div>
+</section>
 
 <section class="pad" id="t-board" aria-labelledby="t-h">
   <div class="in">
@@ -644,6 +681,12 @@ fetch("/ledger/nba/2025-26.json", {cache: "no-cache"}).then(r => r.json()).then(
     return `<div class="month"><div class="mh"><b>${name}</b><span class="${tot >= 0 ? "up" : "dn"}">${u(tot)}</span></div><div class="cal">${cells}</div></div>`;
   }).join("");
 }).catch(() => {});
+</script>
+<script type="module">
+// 3D "between you and the book" diorama: loads only when scrolled near
+const st = document.getElementById("bt-stage");
+if (st) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect();
+  import("/assets/home/between.js?v=1").then(m => m.start(st)).catch(() => st.classList.add("no-gl")); } }, {rootMargin: "400px"}).observe(st);
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
