@@ -50,6 +50,9 @@ MIN_CONF = 6   # same floor as capture_picks.MIN_TRACKED_CONF_GRADE
 # email, premium channel) only after Jack taps Send on its DM. One he holds, or never
 # sends before tip, is voided at grading (nba_pipeline/scripts/grade_picks.release_check).
 GATE_FROM = "2026-10-23"
+# Owner (2027-01-02): every pick goes out automatically again, no Send tap. From this date an
+# NBA pick reaches members (page, email, channel) as soon as it is logged and always counts.
+AUTO_FROM = "2027-01-02"
 UNLOCK_WORD = {"nba": "tip", "nfl": "kickoff"}
 # The owner's /live picks (2026-11-01): taken on a game in progress at the live line, sent
 # by the command itself, delivered to members up to this long after tip
@@ -147,8 +150,14 @@ def deliverable(p, now=None):
     return is_live(p) and now < start + LIVE_WINDOW
 
 
+def auto(p):
+    """Goes to members without a Send tap (AUTO_FROM on)."""
+    return p.get("sport") == "nba" and (p.get("date") or "") >= AUTO_FROM
+
+
 def gated(p):
-    return p.get("sport") == "nba" and (p.get("date") or "") >= GATE_FROM
+    """Waits for the owner's Send tap (GATE_FROM to AUTO_FROM)."""
+    return p.get("sport") == "nba" and GATE_FROM <= (p.get("date") or "") < AUTO_FROM
 
 
 def released(st, p):
@@ -168,6 +177,8 @@ def dm_text(p):
             f"{p['pick_text']} {odds_str(p)} · {p.get('matchup')} · {p.get('game_time') or ''}\n"
             f"Risk {p.get('units')} $PP ({float(p.get('units') or 0) / 25:g}u)" + (f" · Sim {sim}" if sim else "")
             + (f" · {g:.1f} pts off the book" if g is not None else "") + "\n")
+    if auto(p):
+        return head + "Sent to members automatically: page, email and channel. It counts on the ledger."
     if gated(p):
         return head + ("Members don't have it yet. ✅ Send puts it on the members page, email and channel; "
                        "❌ Hold keeps it off and it won't count. Nothing goes out if you don't tap before tip.")
@@ -183,6 +194,8 @@ def decide(ref, send):
         return "That pick isn't pending anymore (graded, voided or not found)."
     p.setdefault("sport", "nba")
     name = f"{p.get('pick_text') or 'the pick'} ({p.get('matchup')})"
+    if auto(p):
+        return f"{name} already went to members automatically (every pick goes out now); it counts."
     start = picks_store.start_time(p)
     st = load(STATE, {})
     if is_live(p):
@@ -221,7 +234,7 @@ def slate_cards(st, today, dry=False):
     import render_slate_card
     held = {p["id"] for p in picks
             if any(picks_store.ref_matches(e.split("|", 1)[0], p["id"]) for e in st.get("held", []))}
-    tags = {p["id"]: "SENT" if released(st, p) and gated(p) else "HELD" if p["id"] in held else "AWAITING"
+    tags = {p["id"]: "SENT" if released(st, p) and (gated(p) or auto(p)) else "HELD" if p["id"] in held else "AWAITING"
             for p in picks}
     st.setdefault("slate", [])
     for aud, chosen, t, chat in (("owner", picks, tags, None),

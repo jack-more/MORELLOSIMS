@@ -196,12 +196,12 @@ _IDS = None  # release_check: ledger key -> picks/nba.json id, built once per ru
 def release_check(pick):
     """Why a pick never reached members, or None. From scripts/pick_alerts.GATE_FROM
     a pick goes out only after the owner taps Send on its Telegram DM before tip;
-    one he held, or never sent, does not count."""
+    one he held, or never sent, does not count. From AUTO_FROM every pick goes out and counts."""
     sys.path.insert(0, os.path.join(os.path.dirname(PROJECT_ROOT), "scripts"))
     import pick_alerts
     import picks_store
-    if pick["date"] < pick_alerts.GATE_FROM:
-        return None
+    if pick["date"] < pick_alerts.GATE_FROM or pick["date"] >= pick_alerts.AUTO_FROM:
+        return None   # before the Send gate, or since every pick goes out automatically
     # the id the Send was recorded under: picks/nba.json's, which carries the line when a
     # second pick sits on the same side (Oct 23: MEM +4.5 / TOR -8 / MIN -1.5 were sent under
     # ...-mem-p4.5 etc. and voided here as unsent, because this built the plain id)
