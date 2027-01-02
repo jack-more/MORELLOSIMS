@@ -226,18 +226,18 @@ footer .fine a{color:#fff}
 </div></header>
 
 <section class="hero" aria-labelledby="hero-h">
-  <div class="mz" aria-hidden="true"><i class="mz-lines"></i><i class="mz-lat"></i><i class="mz-ros"></i><i class="mz-ros r"></i><span class="mz-big">147</span><i class="mz-foil"></i><span class="mz-ser">MS 2126 0349 L · THE LEDGER</span><span class="mz-micro">MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · LOGGED BEFORE TIP · MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · LOGGED BEFORE TIP · MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · LOGGED BEFORE TIP</span></div>
+  <div class="mz" aria-hidden="true"><i class="mz-lines"></i><i class="mz-lat"></i><i class="mz-ros"></i><i class="mz-ros r"></i><span class="mz-big">147</span><i class="mz-foil"></i><span class="mz-ser">MS 2126 0349 L · THE LEDGER</span><span class="mz-micro">MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · PICKED BEFORE TIP · MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · PICKED BEFORE TIP · MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · PICKED BEFORE TIP</span></div>
   <div class="in">
     <div>
       <p class="iss"><i></i>Morello Sims · NBA</p>
       <h1 id="hero-h">The ledger</h1>
-      <p class="lede" id="kick">Every pick the sim logged, graded against the final score. Tap any day to see that night’s notes.</p>
+      <p class="lede" id="kick">Every pick the sim made, graded against the final score. Tap any day to see that night’s notes.</p>
       <div class="seasons" id="seasons"></div>
     </div>
     <aside class="life" aria-label="Lifetime record">
       <h2>The ledger · lifetime</h2>
       <table><thead><tr><th>Season</th><th>Record</th><th>Units</th></tr></thead><tbody id="life"></tbody></table>
-      <p>2021–26 as posted on X. 2026–27 is every pick the sim logged, sent to members or not.</p>
+      <p>2021–26 as posted on X. 2026–27 is every pick the sim made, sent to members or not.</p>
     </aside>
   </div>
 </section>
@@ -338,7 +338,7 @@ function init() {
   $("risk").textContent = risked.toFixed(1) + "u";
   const ns = D.picks.filter(p => p.unsent).length, sent = D.picks.filter(p => !p.unsent);
   $("what").innerHTML = ns ? (view === "sent" ? `${VIEWS.sent.what} <a href="?s=${SEASON}">Show every pick</a>`
-    : `Every pick the sim logged, wins and losses. <b>${ns} of these ${D.picks.length} were logged before tip but not sent to members</b>; they’re marked “not sent”. Sent to members: ${rec(sent)}, ${fmtU(sent.reduce((a, p) => a + p.units, 0), 2)}. <a href="?s=${SEASON}&view=sent">Show only those</a>`)
+    : `Every pick the sim made, wins and losses. <b>${ns} of these ${D.picks.length} were made before tip but not sent to members</b>; they’re marked “not sent”. Sent to members: ${rec(sent)}, ${fmtU(sent.reduce((a, p) => a + p.units, 0), 2)}. <a href="?s=${SEASON}&view=sent">Show only those</a>`)
     : P.length ? VIEWS[view].what : "No settled picks yet this season. A pick shows up here the moment its game goes final.";
   const months = [...new Set(days.map(d => d.slice(0, 7)))];
   const mt = m => days.filter(d => d.startsWith(m)).reduce((a, d) => a + tot(d), 0);
@@ -360,7 +360,7 @@ function init() {
     `<button class="mtab" data-m="${m}" aria-pressed="${m === month}">${m === "ALL" ? "All" : mname(m) + " " + fmtU(mt(m))}</button>`).join("");
   document.querySelectorAll(".mtab").forEach(el => el.onclick = () => setMonth(el.dataset.m));
   $("note").innerHTML = `1u = ${D.unit_pp} $PP; plays are sized in units. Spreads graded at the posted price, −110 unless another price was logged. ` +
-    `Only finished games appear. Picks without a pregame timestamp are marked “logged late” on their day; ` +
+    `Only finished games appear. Picks without a pregame timestamp are marked “recorded late” on their day; ` +
     `picks taken during a game are marked “live” and graded at the live line, with the score and clock when they were taken. ` +
     (D.summary.first ? `Before ${pretty(D.summary.first)} the season was tracked as totals only, so those days aren’t itemized. ` : "") +
     `Updated ${D.generated}. Simulations, not guarantees · 21+ · 1-800-GAMBLER`;
@@ -390,7 +390,7 @@ function render() {
   $("listk").textContent = `${ps.length} picks`;
   $("list").innerHTML = shown.map(p => { const side = p.pick.split(" ")[0], T = TEAMS[side];
     return `<button class="lr" data-d="${p.date}" style="--tc:${T ? T[2] : "#88918C"}">${T ? `<img src="${logo(side)}" alt="">` : "<span></span>"}
-    <span><span class="p">${esc(pk(p.pick))}</span>${tierChip(p.conf)}${p.unsent ? `<span class="late">not sent</span>` : ""}${p.late ? `<span class="late">logged late</span>` : ""}${p.live ? `<span class="late" title="${esc(p.live)}">live</span>` : ""}<span class="m">${esc(p.away)} @ ${esc(p.home)} · ${pretty(p.date, true)}${p.final ? " · " + esc(p.final) : ""}</span></span>
+    <span><span class="p">${esc(pk(p.pick))}</span>${tierChip(p.conf)}${p.unsent ? `<span class="late">not sent</span>` : ""}${p.late ? `<span class="late">recorded late</span>` : ""}${p.live ? `<span class="late" title="${esc(p.live)}">live</span>` : ""}<span class="m">${esc(p.away)} @ ${esc(p.home)} · ${pretty(p.date, true)}${p.final ? " · " + esc(p.final) : ""}</span></span>
     <span class="res ${p.result}">${p.result}</span><span class="uu ${cls(p.units)}">${fmtU(p.units, 2)}</span></button>`; }).join("")
     + (ps.length > shown.length ? `<button class="more" id="more">Show all ${ps.length} picks</button>` : "");
   document.querySelectorAll(".lr").forEach(b => b.onclick = () => openDay(b.dataset.d));
@@ -446,14 +446,14 @@ function noteOf(p, no) {
     <div class="mn-issuer"><i></i>Morello Sims</div>
     <div class="mn-city">${esc(T[0])}</div><div class="mn-nick">${esc(T[1])}</div>
     <div class="mn-den">${tier ? `<b>C${tier}</b><small>GRADE</small>` : `<b>${String(no).padStart(3, "0")}</b><small>No. · ${dash(D.season)}</small>`}</div>
-    <div class="mn-micro">MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · LOGGED BEFORE TIP · MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · LOGGED BEFORE TIP · MORELLO SIMS</div>
+    <div class="mn-micro">MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · PICKED BEFORE TIP · MORELLO SIMS · EVERY PICK GRADED IN PUBLIC · PICKED BEFORE TIP · MORELLO SIMS</div>
     <div class="mn-big" data-t="${esc(abbr)}">${esc(abbr)}</div>
     <div class="mn-pick"><span class="mn-k">The pick · NBA ${ml ? "moneyline" : "spread"}</span><div class="mn-line">${line}</div><div class="mn-terms">${ml ? "" : esc(odds) + "&nbsp;· "}${+u.toFixed(2)}&nbsp;unit${u === 1 ? "" : "s"}&nbsp;· ${home ? "vs" : "at"}&nbsp;${esc(O[1])}</div></div>
     <div class="mn-ser"><span style="font-size:20px">MS</span> <span style="font-size:22px">${yy}</span> <span style="font-size:25px">${p.date.slice(8, 10)}</span><span style="font-size:28px">${String(no).padStart(3, "0")}</span> <span style="font-size:31px">${p.result}</span></div>
     <div class="mn-ros2"><i></i><div><b>${stake}</b><small>STAKE</small></div></div>
     <div class="mn-data">
       <div class="mn-row"><div><span class="mn-k">Book</span><b>${esc(abbr)} ${line}</b></div><div><span class="mn-k">Sim</span><b>${esc(simTxt)}</b></div><div class="e"><span class="mn-k">Edge</span><b>${p.edge != null ? (+p.edge).toFixed(1) + " pts" : "—"}</b></div><div><span class="mn-k">Result</span><b class="${cls(p.units)}">${fmtU(p.units, 2)}</b></div></div>
-      <div class="mn-fin"><span>Final · ${esc(p.final || "—")}</span><span class="mn-log">${p.unsent ? "Not sent to members" : p.late ? "Logged late" : p.live ? "Taken live at " + esc(p.live) : p.logged ? "Logged " + esc(p.logged) : ""}</span></div>
+      <div class="mn-fin"><span>Final · ${esc(p.final || "—")}</span><span class="mn-log">${p.unsent ? "Not sent to members" : p.late ? "Recorded late" : p.live ? "Taken live at " + esc(p.live) : p.logged ? "Picked " + esc(p.logged) : ""}</span></div>
     </div>
     <div class="mn-stamp ${p.result}"><svg width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="142" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="150" cy="150" r="129" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="150" cy="150" r="92" fill="none" stroke="currentColor" stroke-width="2.5"/><path id="${id}a" d="M 39,150 A 111,111 0 0 1 261,150" fill="none"/><path id="${id}b" d="M 32,150 A 118,118 0 0 0 268,150" fill="none"/><text font-family="IBM Plex Mono" font-size="17" font-weight="500" letter-spacing="4" fill="currentColor"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">GRADED IN PUBLIC</textPath></text><text font-family="IBM Plex Mono" font-size="15" font-weight="500" letter-spacing="3" fill="currentColor"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${stampDate} · No. ${String(no).padStart(4, "0")}</textPath></text></svg><div><b>${word}</b><span>${fmtU(p.units, 2).toUpperCase()}</span></div></div>
   </div></div></div>`;

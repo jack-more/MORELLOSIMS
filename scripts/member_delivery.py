@@ -268,7 +268,7 @@ def message(p, when_label, with_note=False, update=None):
     if p.get("live") and not update:   # owner's /live pick: taken in-game at the live line
         lines.append(f"Taken live {logged} at {p['live']}. Graded at this number.")
     else:
-        lines.append(f"{'Updated' if update else 'Logged'} {logged}. The public card stays sealed until {UNLOCK_WORD.get(p.get('sport'), 'tip')}.")
+        lines.append(f"{'Updated' if update else 'Picked'} {logged}. The public card stays sealed until {UNLOCK_WORD.get(p.get('sport'), 'tip')}.")
     text = "\n".join(lines) + f"\n\nTonight's picks: {MEMBERS_URL}\nEvery pick, graded: https://morellosims.com/ledger/nba/\n"
     note = (f'<img src="cid:{NOTE_CID}" width="520" alt="{p.get("pick_text")} {_odds(p)}, confidence {p.get("conf")}" '
             'style="display:block;width:100%;max-width:520px;height:auto;border:0;border-radius:18px;margin:0 0 20px">') if with_note else ""

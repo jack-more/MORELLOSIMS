@@ -263,7 +263,7 @@ def _receipt(img, pick, footer):
     # "before tip" only when the record shows it: reinstated rows were logged late
     late = str(pick.get("void_reason") or "").startswith("REINSTATED")
     when = "LOGGED LATE" if late else "BEFORE TIP"
-    d.text((L, s(1186)), f"LOGGED {logged} · {when}" if logged and not late else when, font=rf, fill=MUTED)
+    d.text((L, s(1186)), f"PICKED {logged} · {when}" if logged and not late else when, font=rf, fill=MUTED)
     right = f"{_u(pick.get('units'))} STAKE"
     d.text((R - text_w(d, right, rf), s(1186)), right, font=rf, fill=MUTED)
     ff = F("mono_b", 26)

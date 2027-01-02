@@ -272,13 +272,13 @@ def premium_text(p):
     return (f"MEMBERS · {p['sport'].upper()} · {p.get('matchup')}" + (f" · {when}" if when else "") + "\n"
             f"{p['pick_text']} {odds_str(p)} · {float(p.get('units') or 0) / 25:g}u\n"
             + (f"The sim: {sim}\n" if sim else "")
-            + f"Logged {datetime.now(ET).strftime('%-I:%M %p ET')}. The public card stays sealed until {UNLOCK_WORD.get(p['sport'], 'tip')}.")
+            + f"Picked {datetime.now(ET).strftime('%-I:%M %p ET')}. The public card stays sealed until {UNLOCK_WORD.get(p['sport'], 'tip')}.")
 
 
 def x_caption(p):
     when = p.get("game_time") or ""
     return (f"SEALED · C{p.get('conf')} · {p.get('matchup')}" + (f" · {when}" if when else "") + "\n"
-            f"Logged {datetime.now(ET).strftime('%-I:%M %p ET')}, before the game.\n"
+            f"Picked {datetime.now(ET).strftime('%-I:%M %p ET')}, before the game.\n"
             f"Members have it now → morellosims.com")
 
 

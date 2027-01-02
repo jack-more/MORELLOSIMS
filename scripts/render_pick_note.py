@@ -108,7 +108,7 @@ def note_data(p, n=1, when_label=None, settled=False):
         "book": f"{abbr} {_num(book)}", "sim": sim_txt,
         "edge": "—" if sim is None else f"{abs(book - sim):.1f} pts", "tip": str(tip).replace(" ET", ""),
         "game": f"{names[away]} at {names[home]}" + (f" · {venue}" if venue else ""),
-        "logged": f"Logged {_et(p.get('captured_at'))} ET" if _et(p.get("captured_at")) else "Logged before tip",
+        "logged": f"Picked {_et(p.get('captured_at'))} ET" if _et(p.get("captured_at")) else "Picked before tip",
         **(_stamp(p, n) if settled else {}),
         **({"art": f"/assets/brand/arenas/{home.lower()}.webp"} if os.path.exists(
             os.path.join(REPO, "assets", "brand", "arenas", f"{home.lower()}.webp")) else {}),
