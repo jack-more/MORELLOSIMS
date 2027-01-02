@@ -22,11 +22,15 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "nba_pipeline"))
 from utils.constants import ESPN_ABBR_MAP  # noqa: E402
 from utils.ledger import compute_profit, row_odds  # noqa: E402
 
 UNIT = 25.0                       # $PP per unit (owner, 2026-10-05: stakes 20/30/50/100 = 0.8/1.2/2/4u)
+
+MODEL_ONLY_FROM = "2026-10-20"
+
 
 def season_of(d):
     """NBA season label for a game date: Oct-Dec → that year's season."""
@@ -80,11 +84,21 @@ def build():
         nba = ESPN_ABBR_MAP.get(espn, espn)
         colors[nba] = {"c": t["color"], "name": t["name"]}
     logs = _log_index()
+    import model_record
+    # 2026-27 on is the model's record only (owner rule, 2027-01-02): model_record.is_model / model_risk
+    contract = {(p["date"], p.get("matchup"), p.get("pick_text")): p for p in model_record.load()}
     rows = []
     for r in csv.DictReader(open(os.path.join(REPO, "nba_pipeline", "data", "picks.csv"))):
+        cp = contract.get((r["date"], r["matchup"].strip(), r["side"].strip())) if r["date"] >= MODEL_ONLY_FROM else None
+        if r["date"] >= MODEL_ONLY_FROM and (cp is None or not model_record.is_model(cp)):
+            continue                                   # the owner's own pick, or not readable yet
+        if cp:
+            risk = model_record.model_risk(cp)
+            if risk != float(r["risk"] or 0):
+                r = dict(r, risk=str(risk), profit=str(compute_profit(r["result"], risk, row_odds(r))))
         # Owner (2027-01-02): every pick the sim logged is on the page, including those it kept
-        # back from members (void as NOT RELEASED in picks.csv, which stays as it is). They are
-        # graded on the final and marked "not sent"; any other void stays off.
+        # back from members (void as NOT RELEASED in picks.csv, which stays as it is), graded on
+        # the final. Any other void stays off.
         unsent = (r.get("void_reason") or "").startswith("NOT RELEASED")
         if unsent:
             r = dict(r, result=grade_spread(r) or "V")

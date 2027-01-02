@@ -237,7 +237,7 @@ footer .fine a{color:#fff}
     <aside class="life" aria-label="Lifetime record">
       <h2>The ledger · lifetime</h2>
       <table><thead><tr><th>Season</th><th>Record</th><th>Units</th></tr></thead><tbody id="life"></tbody></table>
-      <p>2021–26 as posted on X. 2026–27 is every pick the sim made, sent to members or not.</p>
+      <p>2021–26 as posted on X. 2026–27 is the model’s picks only.</p>
     </aside>
   </div>
 </section>
@@ -296,7 +296,6 @@ const pk = s => String(s).replace(/ -(?=\d)/, " −");
 const logo = a => TEAMS[a] ? `https://a.espncdn.com/i/teamlogos/nba/500/${TEAMS[a][4]}.png` : "";
 const VIEWS = {
   all: {f: () => true, what: "Every graded pick from the season, wins and losses. Tap a day or a pick for that night’s notes."},
-  sent: {f: p => !p.unsent, what: "Only the picks that went out to members before tip."},
 };
 let D, P, byDay, days, sel = null, month = "ALL", view = "all", showAll = false;
 
@@ -336,9 +335,8 @@ function init() {
   $("roi").textContent = (units >= 0 ? "+" : "−") + Math.abs(risked ? 100 * units / risked : 0).toFixed(1) + "%";
   $("n").textContent = P.length;
   $("risk").textContent = risked.toFixed(1) + "u";
-  const ns = D.picks.filter(p => p.unsent).length, sent = D.picks.filter(p => !p.unsent);
-  $("what").innerHTML = ns ? (view === "sent" ? `${VIEWS.sent.what} <a href="?s=${SEASON}">Show every pick</a>`
-    : `Every pick the sim made, wins and losses. <b>${ns} of these ${D.picks.length} were made before tip but not sent to members</b>; they’re marked “not sent”. Sent to members: ${rec(sent)}, ${fmtU(sent.reduce((a, p) => a + p.units, 0), 2)}. <a href="?s=${SEASON}&view=sent">Show only those</a>`)
+  const ns = D.picks.filter(p => p.unsent).length;
+  $("what").innerHTML = ns ? `The model’s picks only, at the model’s stakes, each made before tip. Until Jan 2, 2027 most of them (${ns}) were not sent to members; since then every one is.`
     : P.length ? VIEWS[view].what : "No settled picks yet this season. A pick shows up here the moment its game goes final.";
   const months = [...new Set(days.map(d => d.slice(0, 7)))];
   const mt = m => days.filter(d => d.startsWith(m)).reduce((a, d) => a + tot(d), 0);
@@ -390,7 +388,7 @@ function render() {
   $("listk").textContent = `${ps.length} picks`;
   $("list").innerHTML = shown.map(p => { const side = p.pick.split(" ")[0], T = TEAMS[side];
     return `<button class="lr" data-d="${p.date}" style="--tc:${T ? T[2] : "#88918C"}">${T ? `<img src="${logo(side)}" alt="">` : "<span></span>"}
-    <span><span class="p">${esc(pk(p.pick))}</span>${tierChip(p.conf)}${p.unsent ? `<span class="late">not sent</span>` : ""}${p.late ? `<span class="late">recorded late</span>` : ""}${p.live ? `<span class="late" title="${esc(p.live)}">live</span>` : ""}<span class="m">${esc(p.away)} @ ${esc(p.home)} · ${pretty(p.date, true)}${p.final ? " · " + esc(p.final) : ""}</span></span>
+    <span><span class="p">${esc(pk(p.pick))}</span>${tierChip(p.conf)}${p.late ? `<span class="late">recorded late</span>` : ""}${p.live ? `<span class="late" title="${esc(p.live)}">live</span>` : ""}<span class="m">${esc(p.away)} @ ${esc(p.home)} · ${pretty(p.date, true)}${p.final ? " · " + esc(p.final) : ""}</span></span>
     <span class="res ${p.result}">${p.result}</span><span class="uu ${cls(p.units)}">${fmtU(p.units, 2)}</span></button>`; }).join("")
     + (ps.length > shown.length ? `<button class="more" id="more">Show all ${ps.length} picks</button>` : "");
   document.querySelectorAll(".lr").forEach(b => b.onclick = () => openDay(b.dataset.d));
@@ -453,7 +451,7 @@ function noteOf(p, no) {
     <div class="mn-ros2"><i></i><div><b>${stake}</b><small>STAKE</small></div></div>
     <div class="mn-data">
       <div class="mn-row"><div><span class="mn-k">Book</span><b>${esc(abbr)} ${line}</b></div><div><span class="mn-k">Sim</span><b>${esc(simTxt)}</b></div><div class="e"><span class="mn-k">Edge</span><b>${p.edge != null ? (+p.edge).toFixed(1) + " pts" : "—"}</b></div><div><span class="mn-k">Result</span><b class="${cls(p.units)}">${fmtU(p.units, 2)}</b></div></div>
-      <div class="mn-fin"><span>Final · ${esc(p.final || "—")}</span><span class="mn-log">${p.unsent ? "Not sent to members" : p.late ? "Recorded late" : p.live ? "Taken live at " + esc(p.live) : p.logged ? "Picked " + esc(p.logged) : ""}</span></div>
+      <div class="mn-fin"><span>Final · ${esc(p.final || "—")}</span><span class="mn-log">${p.late ? "Recorded late" : p.live ? "Taken live at " + esc(p.live) : p.logged ? "Picked " + esc(p.logged) : ""}</span></div>
     </div>
     <div class="mn-stamp ${p.result}"><svg width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="142" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="150" cy="150" r="129" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="150" cy="150" r="92" fill="none" stroke="currentColor" stroke-width="2.5"/><path id="${id}a" d="M 39,150 A 111,111 0 0 1 261,150" fill="none"/><path id="${id}b" d="M 32,150 A 118,118 0 0 0 268,150" fill="none"/><text font-family="IBM Plex Mono" font-size="17" font-weight="500" letter-spacing="4" fill="currentColor"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">GRADED IN PUBLIC</textPath></text><text font-family="IBM Plex Mono" font-size="15" font-weight="500" letter-spacing="3" fill="currentColor"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${stampDate} · No. ${String(no).padStart(4, "0")}</textPath></text></svg><div><b>${word}</b><span>${fmtU(p.units, 2).toUpperCase()}</span></div></div>
   </div></div></div>`;
