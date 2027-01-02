@@ -17,12 +17,14 @@ import csv
 import json
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(REPO, "nba_pipeline"))
 from utils.constants import ESPN_ABBR_MAP  # noqa: E402
+from utils.ledger import compute_profit, row_odds  # noqa: E402
 
 UNIT = 25.0                       # $PP per unit (owner, 2026-10-05: stakes 20/30/50/100 = 0.8/1.2/2/4u)
 
@@ -31,7 +33,7 @@ def season_of(d):
     y, m = int(d[:4]), int(d[5:7])
     start = y if m >= 10 else y - 1
     return f"{start}-{str(start + 1)[2:]}"
-ET = timezone(timedelta(hours=-4))
+ET = ZoneInfo("America/New_York")
 OUT_DIR = os.path.join(REPO, "ledger", "nba")
 NBA_TO_ESPN = {v: k for k, v in ESPN_ABBR_MAP.items()}
 
@@ -52,6 +54,18 @@ def _log_index():
     return idx
 
 
+def grade_spread(r):
+    """W/L/P of a spread row from its final score, or None when it can't be graded."""
+    try:
+        h, a = float(r["home_score"]), float(r["away_score"])
+        team, line = r["side"].split()
+        away, home = [x.strip() for x in r["matchup"].split("@")]
+        x = {home: h - a, away: a - h}[team] + float(line.replace("PK", "0"))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return "W" if x > 0 else "L" if x < 0 else "P"
+
+
 def _et(ts):
     try:
         return datetime.fromisoformat(str(ts).replace("Z", "+00:00")).astimezone(ET).strftime("%-I:%M %p ET")
@@ -68,6 +82,13 @@ def build():
     logs = _log_index()
     rows = []
     for r in csv.DictReader(open(os.path.join(REPO, "nba_pipeline", "data", "picks.csv"))):
+        # Owner (2027-01-02): every pick the sim logged is on the page, including those it kept
+        # back from members (void as NOT RELEASED in picks.csv, which stays as it is). They are
+        # graded on the final and marked "not sent"; any other void stays off.
+        unsent = (r.get("void_reason") or "").startswith("NOT RELEASED")
+        if unsent:
+            r = dict(r, result=grade_spread(r) or "V")
+            r["profit"] = compute_profit(r["result"], float(r["risk"] or 0), row_odds(r))
         if r["result"] not in ("W", "L", "P"):
             continue                                   # pending/void never published here
         away, home = [x.strip() for x in r["matchup"].split("@")]
@@ -84,6 +105,7 @@ def build():
             "odds": r.get("odds") or ("-110" if r["type"] == "spread" else ""),
             "result": r["result"], "stake_u": round(risk / UNIT, 2), "units": round(profit / UNIT, 2),
             "final": final, "logged": _et(r.get("captured_at")),
+            "unsent": unsent,
             "late": (r.get("void_reason") or "").startswith("REINSTATED"),
             "live": (r.get("live") or "").strip() or None,   # owner /live: score and clock when taken
             "conf": lg.get("conf_1_10"),
@@ -109,6 +131,7 @@ def build():
             "generated": datetime.now(ET).strftime("%Y-%m-%d %H:%M ET"),
             "summary": {"w": w, "l": l, "p": p, "units": round(units, 2), "risked_u": round(risked, 2),
                         "roi": round(100 * units / risked, 1) if risked else 0, "picks": len(rs),
+                        "unsent": sum(x["unsent"] for x in rs),
                         "first": rs[0]["date"], "last": rs[-1]["date"]},
             "teams": colors, "picks": rs,
         }
