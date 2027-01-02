@@ -178,7 +178,7 @@ def dm_text(p):
             f"Risk {p.get('units')} $PP ({float(p.get('units') or 0) / 25:g}u)" + (f" · Sim {sim}" if sim else "")
             + (f" · {g:.1f} pts off the book" if g is not None else "") + "\n")
     if auto(p):
-        return head + "Sent to members automatically: page, email and channel. It counts on the ledger."
+        return head + f"Goes to members automatically: page{', email and channel' if PREMIUM else ' and email'}. It counts on the ledger."
     if gated(p):
         return head + ("Members don't have it yet. ✅ Send puts it on the members page, email and channel; "
                        "❌ Hold keeps it off and it won't count. Nothing goes out if you don't tap before tip.")
@@ -272,13 +272,13 @@ def premium_text(p):
     return (f"MEMBERS · {p['sport'].upper()} · {p.get('matchup')}" + (f" · {when}" if when else "") + "\n"
             f"{p['pick_text']} {odds_str(p)} · {float(p.get('units') or 0) / 25:g}u\n"
             + (f"The sim: {sim}\n" if sim else "")
-            + f"Logged {datetime.now(ET).strftime('%-I:%M %p ET')}. The public card stays sealed until {UNLOCK_WORD.get(p['sport'], 'tip')}.")
+            + f"Picked {datetime.now(ET).strftime('%-I:%M %p ET')}. The public card stays sealed until {UNLOCK_WORD.get(p['sport'], 'tip')}.")
 
 
 def x_caption(p):
     when = p.get("game_time") or ""
     return (f"SEALED · C{p.get('conf')} · {p.get('matchup')}" + (f" · {when}" if when else "") + "\n"
-            f"Logged {datetime.now(ET).strftime('%-I:%M %p ET')}, before the game.\n"
+            f"Picked {datetime.now(ET).strftime('%-I:%M %p ET')}, before the game.\n"
             f"Members have it now → morellosims.com")
 
 

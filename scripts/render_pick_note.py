@@ -23,13 +23,14 @@ import sys
 import tempfile
 import threading
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-ET = timezone(timedelta(hours=-4))
+ET = ZoneInfo("America/New_York")
 TEAMS_JSON = os.path.join(REPO, "data", "reference", "nba_teams_espn_2026.json")
 # NBA abbreviations where ESPN's differ (render_nba_card.NBA_TO_ESPN, kept here so this has no PIL import)
 NBA_TO_ESPN = {"GSW": "GS", "NOP": "NO", "NYK": "NY", "SAS": "SA", "UTA": "UTAH", "WAS": "WSH"}
@@ -107,7 +108,7 @@ def note_data(p, n=1, when_label=None, settled=False):
         "book": f"{abbr} {_num(book)}", "sim": sim_txt,
         "edge": "—" if sim is None else f"{abs(book - sim):.1f} pts", "tip": str(tip).replace(" ET", ""),
         "game": f"{names[away]} at {names[home]}" + (f" · {venue}" if venue else ""),
-        "logged": f"Logged {_et(p.get('captured_at'))} ET" if _et(p.get("captured_at")) else "Logged before tip",
+        "logged": f"Picked {_et(p.get('captured_at'))} ET" if _et(p.get("captured_at")) else "Picked before tip",
         **(_stamp(p, n) if settled else {}),
         **({"art": f"/assets/brand/arenas/{home.lower()}.webp"} if os.path.exists(
             os.path.join(REPO, "assets", "brand", "arenas", f"{home.lower()}.webp")) else {}),

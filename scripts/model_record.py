@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The NBA model's own record: every pick it logged, sent to members or not.
 
-The public ledger only counts picks the owner released; unreleased picks
-settle as "void" there. This grades every settled pick on the final score
-anyway, so the model's real form is visible before anyone stakes on it.
+Model picks only, at the model's stakes (owner rule, 2027-01-02): a pick the
+owner added by hand or took live does not count, and a stake he changed goes
+back to the grade's. Picks kept back from members are graded all the same. The
+ledger page (build_nba_ledger_page.py) uses the same rules.
 
   python3 scripts/model_record.py            # print the record
   python3 scripts/model_record.py --write    # also save ledger/nba/model.json for the site
@@ -36,6 +37,22 @@ def _payout(odds):
     return 100.0 / -o if o < 0 else o / 100.0
 
 
+# The model's stake per grade, in $PP (¼u ½u 1u 1u 2u; C9-C10 were 2u / 4u through Oct 22).
+LADDER = {6: 6.25, 7: 12.5, 8: 25.0, 9: 25.0, 10: 50.0}
+RISKS = {6.25, 12.5, 25.0, 50.0, 100.0}
+
+
+def is_model(p):
+    """False for a pick the owner added by hand or took live: those carry no sim number."""
+    return bool(p.get("sim_projection")) and not str(p.get("live") or "").strip()
+
+
+def model_risk(p):
+    """The model's stake in $PP: an owner's own stake (off the ladder) goes back to the grade's."""
+    risk = float(p.get("units") or 0)
+    return risk if risk in RISKS else LADDER.get(int(p.get("conf") or 0), risk)
+
+
 def grade(p):
     """'W'/'L'/'P' from the final score, or None when not final / not gradable."""
     res, side, line = p.get("result"), p.get("side"), p.get("line")
@@ -61,7 +78,7 @@ class Tally:
         self.u = 0.0
 
     def add(self, g, p):
-        stake = float(p.get("units") or 0) / UNIT
+        stake = model_risk(p) / UNIT
         if g == "W":
             self.w += 1
             self.u += stake * _payout(p.get("odds"))
@@ -95,7 +112,7 @@ def build(picks, today=None, since=SINCE):
     for p in sorted(picks, key=lambda p: (p.get("date") or "", p.get("matchup") or "")):
         d = p.get("date") or ""
         g = grade(p)
-        if g is None or d >= today or d < SEASON_START:
+        if not is_model(p) or g is None or d >= today or d < SEASON_START:
             continue
         t["season"].add(g, p)
         if d < since:
@@ -105,7 +122,7 @@ def build(picks, today=None, since=SINCE):
         t["sent" if sent else "unsent"].add(g, p)
         t[f"C{p.get('conf')}"].add(g, p)
         rows.append({"date": d, "matchup": p.get("matchup"), "pick": p.get("pick_text"),
-                     "conf": p.get("conf"), "units": round(float(p.get("units") or 0) / UNIT, 2),
+                     "conf": p.get("conf"), "units": round(model_risk(p) / UNIT, 2),
                      "final": p.get("result"), "grade": g, "sent": sent})
         if d >= week_start:
             t["7d"].add(g, p)
